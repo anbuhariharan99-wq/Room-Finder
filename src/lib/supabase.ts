@@ -1,0 +1,30 @@
+import { createClient } from "@supabase/supabase-js";
+
+let supabaseClient: ReturnType<typeof createClient> | null = null;
+
+export function getSupabaseClient() {
+  if (typeof window === "undefined") {
+    // Server-side: don't initialize on build
+    return null;
+  }
+
+  if (!supabaseClient) {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      throw new Error(
+        "Missing Supabase environment variables. Please check your .env.local file."
+      );
+    }
+
+    supabaseClient = createClient(supabaseUrl, supabaseAnonKey);
+  }
+
+  return supabaseClient;
+}
+
+// For backward compatibility in client components
+export const supabase = typeof window !== "undefined" 
+  ? getSupabaseClient()! 
+  : (null as any);
